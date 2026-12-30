@@ -1,0 +1,5 @@
+node_modules
+playwright-report
+playwright-report-serial
+test-results
+package-lock.json

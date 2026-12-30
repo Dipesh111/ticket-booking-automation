@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      SAMPLE_PASSWORD: ${{ secrets.SAMPLE_PASSWORD }}
+      TEST_KEY: ${{ secrets.TEST_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+
+      - name: Check that the secrets are set
+        run: npx playwright test --list
+
+      - run: npx playwright install --with-deps chromium
+
+      # Only now, so that the checks above do not read the app's own code.
+      - name: Get the app
+        uses: actions/checkout@v7
+        with:
+          repository: Dipesh111/ticket-booking
+          path: app
+
+      - name: Start the app
+        working-directory: app
+        run: |
+          docker compose up --build --detach
+          curl --fail --silent --show-error --retry 40 --retry-delay 3 --retry-all-errors http://localhost:3000/api/v1/config
+
+      - name: API, DB, UI and end-to-end tests
+        run: npm test
+
+      - name: Tests that must run alone
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-serial
+        run: npm run test:serial
+
+      - name: Show the app's log
+        if: failure()
+        working-directory: app
+        run: docker compose logs --tail 300 api
+
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            playwright-report-serial/
+          retention-days: 14
+          if-no-files-found: ignore

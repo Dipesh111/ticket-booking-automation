@@ -42,6 +42,7 @@ No password or key is written in the code. A run stops at once and names the one
 | `npx playwright test --grep @SEA-4` | Tests for one requirement                              |
 | `npx playwright test --ui`          | Playwright's window, to watch and debug tests          |
 | `npm run report`                    | The last HTML report                                   |
+| `npm run report:allure`             | The last Allure report. Run `npm test` first           |
 | `npm run check`                     | Types, lint and formatting. CI runs this too           |
 
 **`npm run test:serial` deletes all data in the app** and loads the sample data again. Do not run it while other tests are running.

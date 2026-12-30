@@ -5,3 +5,5 @@ test-results/
 .env
 .idea/
 .DS_Store
+allure-results/
+allure-report/

@@ -71,5 +71,6 @@ jobs:
           path: |
             playwright-report/
             playwright-report-serial/
+            allure-results/
           retention-days: 14
           if-no-files-found: ignore

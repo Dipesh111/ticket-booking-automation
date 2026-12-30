@@ -15,8 +15,9 @@ export default defineConfig({
   retries: inCi ? 1 : 0,
   failOnFlakyTests: inCi,
   reporter: inCi
-    ? [['github'], ['list'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'never' }]],
+    ? [['github'], ['list'], ['html', { open: 'never' }], ['allure-playwright']]
+    : //: [['list'], ['html', { open: 'never' }]],
+      [['list'], ['html', { open: 'never' }], ['allure-playwright']],
   use: {
     baseURL: env.baseUrl,
     locale: 'en-IN',
